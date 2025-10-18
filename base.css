@@ -1,0 +1,694 @@
+/* Reset & basics */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  line-height: 1.6;
+  color: #333333; /* dark gray text */
+  background-color: #F5F5F5; /* soft off-white */
+  scroll-behavior: smooth;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: center; /* centers the nav-links horizontally */
+  align-items: center;
+  padding: 30px 60px;
+  position: fixed;
+  width: 100%;
+  background: rgba(255,255,255,0.9);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  z-index: 1000;
+}
+
+/* Left section: logo + title */
+.nav-left {
+  position: absolute;
+  left: 50px; /* keeps it left while links stay centered */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%; /* optional: make circular */
+  object-fit: cover;
+}
+
+.logo-text {
+  font-size: 22px;
+  font-weight: 700;
+  color: #333;
+}
+
+/* Center navigation */
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: 30px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #333;
+  font-weight: 600;
+  transition: color 0.3s;
+}
+
+.nav-links a:hover {
+  color: #FF3B30;
+}
+
+/* Right side: hamburger for mobile */
+.hamburger {
+  position: absolute;
+  right: 50px;
+  display: none;
+  flex-direction: column;
+  cursor: pointer;
+  gap: 5px;
+}
+
+.hamburger span {
+  width: 25px;
+  height: 3px;
+  background: #333;
+  border-radius: 3px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: column;
+    background: white;
+    padding: 15px 30px;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  }
+
+  .nav-links.show {
+    display: flex;
+  }
+
+  .hamburger {
+    display: flex;
+  }
+}
+
+
+
+/* Fade / pop-in animation base */
+.fade-in {
+  opacity: 0;
+  transform: translateY(18px) scale(0.99);
+  transition: opacity 520ms cubic-bezier(.2,.9,.3,1), transform 520ms cubic-bezier(.2,.9,.3,1);
+  will-change: opacity, transform;
+}
+
+/* When element is visible */
+.fade-in.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Slightly faster & smaller pop for images */
+.fade-in.img-pop {
+  transform: translateY(22px) scale(0.985);
+  transition-duration: 520ms;
+}
+.fade-in.img-pop.show { transform: translateY(0) scale(1); }
+
+/* Stagger helper (use data-delay attribute to stagger multiple children) */
+.fade-in.stagger > * {
+  opacity: 0;
+  transform: translateY(12px) scale(.995);
+}
+.fade-in.stagger.show > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity 420ms ease, transform 420ms ease;
+}
+
+
+
+/* Hero */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;            /* general fallback */
+  height: calc(100vh - var(--nav-height, 72px)); /* fills viewport under navbar */
+  overflow: hidden;
+  color: white;
+  text-align: center;
+}
+
+/* Make the <img> inside <picture> behave like a CSS background */
+.hero picture,
+.hero img.hero-media {
+  position: absolute;
+  inset: 0;                  /* top:0; right:0; bottom:0; left:0; */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;         /* cover cropping behavior */
+  object-position: center center;
+  z-index: 0;
+  display: block;
+  -o-object-fit: cover;
+}
+
+/* Add a subtle overlay for readability */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.12));
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* keep content above the image and overlay */
+.hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 2rem;
+}
+
+/* Desktop type scale */
+.hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin-bottom: 0.6rem; }
+.hero p  { font-size: 1.05rem; margin-bottom: 1.25rem; }
+
+
+.hero h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.5rem, 5vw, 3.2rem);
+  margin-bottom: 20px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+
+.hero p {
+  
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  margin-bottom: 30px;
+  font-weight: 400;
+  color: #f2f2f2;
+  line-height: 1.6;
+}
+
+.btn-primary {
+  padding: 12px 30px;
+  background: #FF3B30; /* red main button */
+  color: white;
+  border: none;
+  border-radius: 30px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+
+.btn-primary:hover {
+  background: #FFCC00; /* yellow hover effect */
+  color: #333; /* change text for contrast */
+}
+
+
+/* Services */
+/* Services: split hero-like rows to mirror the screenshot */
+.services {
+    padding: 20px 0;
+  color: var(--text, #222);
+  background: transparent;
+}
+
+/* wrapper for each split row */
+.services-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  align-items: center;
+  margin: 24px auto 48px auto;
+  max-width: 1200px;
+  padding: 0 28px;
+}
+
+/* inverted layout (image left, text right) */
+.services-split.invert {
+  direction: ltr; /* ensure natural reading order */
+}
+.services-split.invert .services-figure { order: 0; }
+.services-split.invert .services-text { order: 1; }
+
+/* Text column */
+.services-text .eyebrow{
+  display:block;
+  color: #6b6b6b;
+  letter-spacing:2px;
+  font-weight:600;
+  margin-bottom:10px;
+  font-size:0.85rem;
+}
+.services-text h2{
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight:400;
+  font-size: clamp(1.8rem, 3.6vw, 3.8rem);
+  margin: 6px 0 18px 0;
+  line-height:1.05;
+}
+.services-text p{
+  color: var(--muted, #616161);
+  font-size:1.025rem;
+  margin-bottom:20px;
+  max-width: 70ch;
+}
+
+/* figure / image column */
+.services-figure{
+  width:100%;
+  display:block;
+  margin:0;
+  overflow:hidden;
+  border-radius:12px;
+  box-shadow: 0 18px 50px rgba(18,18,18,0.06);
+}
+.services-figure img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit: cover;
+  object-position: center center;
+  transition: transform 420ms ease;
+}
+.services-figure:hover img{ transform: scale(1.035); }
+
+/* make the two splits look visually connected (like screenshot) */
+.services-split + .services-split {
+  margin-top: 12px;
+}
+
+.services-split .services-figure img {
+  width: 100%;
+  aspect-ratio: 1 / 1; /* makes image perfectly square */
+  object-fit: cover;   /* crops nicely without distortion */
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease;
+}
+
+.services-split .services-figure img:hover {
+  transform: scale(1.03);
+}
+
+
+/* Responsive: stack columns on smaller screens */
+@media (max-width: 980px) {
+  /* Stack all splits vertically */
+  .services-split {
+    display: flex !important;      /* override desktop grid */
+    flex-direction: column;        /* stack vertically */
+    gap: 22px;
+    padding: 0 20px;
+  }
+
+  /* Force text first, image second for ALL splits */
+  .services-split .services-text {
+    order: 0;
+  }
+  .services-split .services-figure {
+    order: 1;
+  }
+
+  /* Adjust image size */
+  .services-figure {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .services-figure img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 16px;
+  }
+}
+
+
+
+
+
+
+/* ---------- About Section (Redesign) ---------- */
+.about {
+  background: #fff;
+  padding: 100px 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.about-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Image side */
+.about-image {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.1);
+  background-color: #000; /* prevents any white edge flash */
+}
+
+.about-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block; /* removes inline gap under img */
+  transition: transform 0.5s ease;
+  transform-origin: center center; /* ensures zoom is even */
+}
+
+.about-image:hover img {
+  transform: scale(1.03);
+}
+
+
+/* Text side */
+.about-text {
+  text-align: left;
+}
+.about-text .eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #6b6b6b;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}
+.about-text h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+.about-text p {
+  font-size: 1.05rem;
+  color: #555;
+  line-height: 1.7;
+  margin-bottom: 16px;
+  max-width: 60ch;
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .about-container {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 36px;
+  }
+
+  .about-text {
+    text-align: center;
+  }
+
+  .about-text p {
+    max-width: 100%;
+  }
+}
+
+
+/* Testimonials */
+/* Testimonials Section */
+.testimonials {
+  padding: 100px 50px;
+  background: transparent;
+  color: #333;
+  text-align: center;
+}
+
+.testimonials-content {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.testimonials h2 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  margin-bottom: 50px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  color: #111;
+}
+
+/* Cards layout */
+.testimonial-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 30px;
+  justify-items: center;
+}
+
+/* Each card */
+.testimonial-card {
+  background-color: #fafafa;
+  color: #333;
+  padding: 30px 25px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  max-width: 320px;
+  text-align: left;
+  position: relative;
+   display: block;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.testimonial-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+/* Quotation mark accent */
+.testimonial-card::before {
+  content: "“";
+  position: absolute;
+  top: 15px;
+  left: 20px;
+  font-size: 4rem;
+  color: rgba(255, 59, 48, 0.25); /* red accent tone */
+  font-family: Georgia, serif;
+}
+
+/* Review text and name */
+.testimonial-card p {
+  margin-top: 35px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #444;
+}
+.testimonial-card span {
+  display: block;
+  margin-top: 15px;
+  font-weight: 600;
+  color: #FF3B30;
+}
+
+/* Layout for reviewer info + badge */
+.review-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+  font-weight: 600;
+  color: #FF3B30;
+}
+
+/* Google badge */
+.google-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Google logo */
+.google-logo {
+  width: 18px;
+  height: 18px;
+}
+
+/* Stars next to Google logo */
+.google-badge .stars {
+  color: #FFD700; /* gold stars */
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+}
+
+/* Responsive */
+@media (max-width: 720px) {
+  .testimonials { padding: 70px 30px; }
+  .testimonial-card { max-width: 100%; }
+}
+
+/* Container for the button */
+.all-reviews-btn-container {
+  margin-top: 40px;
+  text-align: center;
+}
+
+/* Button style */
+.all-reviews-btn {
+  display: inline-block;
+  padding: 12px 28px;
+  background-color: #4285F4; /* Google Blue */
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.all-reviews-btn:hover {
+  background-color: #3367D6; /* darker blue on hover */
+  transform: translateY(-2px);
+}
+
+
+
+
+
+/* Contact / Newsletter */
+/* Contact Section */
+.contact {
+  background: #fff; /* matches about section */
+  padding: 100px 50px;
+  text-align: center;
+  color: #333;
+}
+
+.contact-container {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.contact h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  margin-bottom: 15px;
+  color: #111;
+}
+
+.contact-subtitle {
+  font-size: 1rem;
+  margin-bottom: 40px;
+  color: #555;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.contact-form input,
+.contact-form textarea {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  transition: border 0.3s ease, box-shadow 0.3s ease;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+  border-color: #FF3B30;
+  box-shadow: 0 0 8px rgba(255,59,48,0.3);
+  outline: none;
+}
+
+.contact-form button {
+  align-self: center;
+  padding: 14px 36px;
+  font-size: 1rem;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.contact-form button:hover {
+  transform: translateY(-2px);
+}
+
+
+/* Footer */
+footer {
+  background: #333;
+  color: white;
+  text-align: center;
+  padding: 30px 50px;
+}
+
+
+/* ---------- NAVBAR responsive ---------- */
+/* show hamburger and hide nav links on small screens */
+@media (max-width: 720px) {
+  .nav-links {
+    display: none;               /* default hidden on mobile */
+    position: absolute;
+    top: var(--nav-height, 72px);
+    right: 14px;
+    background: var(--surface, #fff);
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+    flex-direction: column;
+    min-width: 200px;
+    gap: 0.25rem;
+  }
+
+  .nav-links.show { display: flex; }
+
+  .hamburger { display: flex; }  /* ensure hamburger is visible */
+}
+
+/* ---------- Mobile-specific hero tuning for tall mobile image ---------- */
+@media (max-width: 420px) {
+  /* Your mobile image is portrait and tall; keep more of the top visible */
+  .hero img.hero-media {
+    object-position: center top;  /* keeps top of image visible (likely chef & plate) */
+  }
+
+  .hero {
+    height: calc(100vh - var(--nav-height, 72px)); /* ensure full-screen feeling */
+    min-height: 520px; /* prevents overly short heroes on some phones */
+  }
+
+  .hero h1 { font-size: 1.6rem; }
+  .hero p  { font-size: 1rem; }
+}
+
+/* ---------- Improve performance hint: don't let <img> cover interfere with text selection ---------- */
+.hero img.hero-media, .hero picture { pointer-events: none; user-select: none; }
